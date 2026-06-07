@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science Review Game</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a, #0284c7);
+    color: #111827;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 25px;
+  }
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.25);
+    margin-top: 20px;
+  }
+  h1 {
+    text-align: center;
+    color: white;
+    font-size: 42px;
+    margin-bottom: 5px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #dbeafe;
+    font-size: 18px;
+    margin-bottom: 15px;
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .pill {
+    background: #e0f2fe;
+    padding: 10px 14px;
+    border-radius: 999px;
+    font-weight: bold;
+    color: #075985;
+  }
+  .question {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 18px 0;
+    line-height: 1.4;
+  }
+  .choices {
+    display: grid;
+    gap: 12px;
+  }
+  button.choice {
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 16px;
+    padding: 16px;
+    font-size: 18px;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+  }
+  button.choice:hover {
+    transform: translateY(-2px);
+    background: #eef2ff;
+    border-color: #6366f1;
+  }
+  button.correct {
+    background: #dcfce7 !important;
+    border-color: #22c55e !important;
+  }
+  button.wrong {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+  }
+  .feedback {
+    min-height: 32px;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 18px;
+  }
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+  .mainbtn {
+    border: 0;
+    border-radius: 999px;
+    padding: 14px 24px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #facc15;
+    color: #422006;
+  }
+  .mainbtn:hover { filter: brightness(.95); }
+  .hidden { display: none; }
+  input {
+    width: 90%;
+    max-width: 420px;
+    padding: 15px;
+    border-radius: 14px;
+    border: 2px solid #cbd5e1;
+    font-size: 18px;
+    margin: 10px auto;
+    display: block;
+  }
+  .center { text-align: center; }
+  .result {
+    font-size: 30px;
+    font-weight: bold;
+    color: #0f766e;
+    text-align: center;
+  }
+  .small {
+    color: #475569;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .progress {
+    height: 14px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #22c55e, #06b6d4);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🌍 Science Review Game 🚀</h1>
+  <div class="subtitle">Earth's Movements • Inner Planets • Outer Planets • Human Impact</div>
+
+  <div id="start" class="card center">
+    <h2>Welcome!</h2>
+    <p class="small">Enter your name and answer 100 questions. Choices are shuffled each time.</p>
+    <input id="nameInput" placeholder="Type your name">
+    <button class="mainbtn" onclick="startGame()">Start Game</button>
+  </div>
+
+  <div id="game" class="card hidden">
+    <div class="topbar">
+      <div class="pill" id="playerName">Player</div>
+      <div class="pill" id="scoreBox">Score: 0</div>
+      <div class="pill" id="questionNumber">Question 1 / 100</div>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="question" id="questionText"></div>
+    <div class="choices" id="choicesBox"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="controls">
+      <button class="mainbtn hidden" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+    </div>
+  </div>
+
+  <div id="end" class="card hidden">
+    <div class="result" id="finalResult"></div>
+    <p class="small" id="finalMessage"></p>
+    <div class="controls">
+      <button class="mainbtn" onclick="restartGame()">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const originalQuestions = [{"q": "Earth spins on its ______.", "choices": ["Orbit", "Axis", "Hemisphere", "Equator"], "answer": "Axis"}, {"q": "One complete rotation takes:", "choices": ["12 hours", "24 hours", "30 days", "365 days"], "answer": "24 hours"}, {"q": "Rotation causes:", "choices": ["Seasons", "Day and night", "Moon phases", "Tides"], "answer": "Day and night"}, {"q": "Earth revolves around:", "choices": ["Moon", "Mars", "Sun", "Venus"], "answer": "Sun"}, {"q": "One revolution takes:", "choices": ["24 hours", "7 days", "30 days", "365 days"], "answer": "365 days"}, {"q": "Revolution causes:", "choices": ["Seasons", "Day and night", "Tides", "Eclipses"], "answer": "Seasons"}, {"q": "Earth's axis is tilted about:", "choices": ["10°", "15°", "23.5°", "45°"], "answer": "23.5°"}, {"q": "The Northern Hemisphere has summer when:", "choices": ["Tilted away from Sun", "Tilted toward Sun", "Earth stops spinning", "Moon is full"], "answer": "Tilted toward Sun"}, {"q": "The shortest days occur in:", "choices": ["Summer", "Winter", "Spring", "Fall"], "answer": "Winter"}, {"q": "Time zones exist because Earth:", "choices": ["Revolves", "Rotates", "Tilts", "Shrinks"], "answer": "Rotates"}, {"q": "Traveling east means time moves:", "choices": ["Backward", "Forward", "Slower", "Stops"], "answer": "Forward"}, {"q": "Traveling west means time moves:", "choices": ["Forward", "Backward", "Faster", "Double"], "answer": "Backward"}, {"q": "The Moon revolves around:", "choices": ["Mars", "Sun", "Earth", "Jupiter"], "answer": "Earth"}, {"q": "Moon phases happen because:", "choices": ["The Moon changes shape", "Different parts are lit by the Sun", "Clouds cover it", "Earth stops rotating"], "answer": "Different parts are lit by the Sun"}, {"q": "A full moon occurs when:", "choices": ["Entire lit side faces Earth", "Moon disappears", "Half is visible", "Earth blocks sunlight"], "answer": "Entire lit side faces Earth"}, {"q": "A new moon occurs when:", "choices": ["Moon is brightest", "Lit side faces away from Earth", "Half is visible", "Moon is red"], "answer": "Lit side faces away from Earth"}, {"q": "Earth is always:", "choices": ["Still", "Moving in space", "Getting larger", "Getting smaller"], "answer": "Moving in space"}, {"q": "Daytime happens when:", "choices": ["Side faces Sun", "Side faces away", "Moon is full", "Earth tilts"], "answer": "Side faces Sun"}, {"q": "Nighttime happens when:", "choices": ["Side faces Sun", "Side faces away from Sun", "Earth stops", "Moon blocks light"], "answer": "Side faces away from Sun"}, {"q": "Revolution is movement:", "choices": ["Around another object", "On an axis", "Up and down", "Sideways"], "answer": "Around another object"}, {"q": "Rotation is movement:", "choices": ["Around another object", "Spinning on an axis", "Floating", "Falling"], "answer": "Spinning on an axis"}, {"q": "The Earth rotates:", "choices": ["Once a year", "Once a month", "Once a day", "Twice a day"], "answer": "Once a day"}, {"q": "The Earth revolves:", "choices": ["Once a year", "Once a day", "Once a week", "Once an hour"], "answer": "Once a year"}, {"q": "The Sun appears to rise in the:", "choices": ["North", "South", "East", "West"], "answer": "East"}, {"q": "The Sun appears to set in the:", "choices": ["East", "West", "North", "South"], "answer": "West"}, {"q": "The closest planet to the Sun is:", "choices": ["Venus", "Earth", "Mercury", "Mars"], "answer": "Mercury"}, {"q": "The hottest inner planet is:", "choices": ["Mercury", "Venus", "Earth", "Mars"], "answer": "Venus"}, {"q": "The planet that supports life is:", "choices": ["Earth", "Venus", "Mars", "Mercury"], "answer": "Earth"}, {"q": "The Red Planet is:", "choices": ["Mercury", "Venus", "Mars", "Earth"], "answer": "Mars"}, {"q": "Earth has:", "choices": ["0 moons", "1 moon", "2 moons", "4 moons"], "answer": "1 moon"}, {"q": "Mercury has:", "choices": ["1 moon", "2 moons", "No moons", "3 moons"], "answer": "No moons"}, {"q": "Venus has:", "choices": ["No moons", "1 moon", "2 moons", "5 moons"], "answer": "No moons"}, {"q": "Mars has:", "choices": ["2 moons", "1 moon", "No moons", "10 moons"], "answer": "2 moons"}, {"q": "Inner planets are mostly:", "choices": ["Rocky", "Gas", "Ice", "Liquid"], "answer": "Rocky"}, {"q": "Which is the largest inner planet?", "choices": ["Mercury", "Venus", "Earth", "Mars"], "answer": "Earth"}, {"q": "Gravity keeps planets:", "choices": ["Floating away", "In orbit", "Standing still", "Shrinking"], "answer": "In orbit"}, {"q": "The inner planets are:", "choices": ["Close to the Sun", "Far from Sun", "Gas giants", "Dwarf planets"], "answer": "Close to the Sun"}, {"q": "Mercury is:", "choices": ["Smallest planet", "Largest planet", "Blue planet", "Gas giant"], "answer": "Smallest planet"}, {"q": "Venus has:", "choices": ["Thick atmosphere", "No atmosphere", "Water oceans", "Ice rings"], "answer": "Thick atmosphere"}, {"q": "Mars is known for:", "choices": ["Red color", "Rings", "Blue color", "Giant storms"], "answer": "Red color"}, {"q": "Earth's atmosphere helps:", "choices": ["Support life", "Create rings", "Freeze oceans", "Stop gravity"], "answer": "Support life"}, {"q": "Distance from Sun affects:", "choices": ["Orbit time", "Moon color", "Clouds", "Seasons only"], "answer": "Orbit time"}, {"q": "Farther planets take:", "choices": ["Less time", "More time", "Same time", "No time"], "answer": "More time"}, {"q": "Earth is the:", "choices": ["1st planet", "2nd planet", "3rd planet", "4th planet"], "answer": "3rd planet"}, {"q": "Venus is the:", "choices": ["1st", "2nd", "3rd", "4th"], "answer": "2nd"}, {"q": "Mars is the:", "choices": ["4th planet", "5th planet", "6th planet", "7th planet"], "answer": "4th planet"}, {"q": "Mercury is the:", "choices": ["1st planet", "2nd planet", "3rd planet", "4th planet"], "answer": "1st planet"}, {"q": "Earth's moon helps:", "choices": ["Stabilize Earth", "Move Earth", "Create rings", "Stop seasons"], "answer": "Stabilize Earth"}, {"q": "Not all planets have:", "choices": ["Atmospheres", "Moons", "Gravity", "Orbits"], "answer": "Moons"}, {"q": "The solar system includes:", "choices": ["Sun, planets, moons", "Only planets", "Only stars", "Only moons"], "answer": "Sun, planets, moons"}, {"q": "Outer planets are:", "choices": ["Mercury and Venus", "Jupiter, Saturn, Uranus, Neptune", "Earth and Mars", "Asteroids"], "answer": "Jupiter, Saturn, Uranus, Neptune"}, {"q": "Largest planet:", "choices": ["Saturn", "Jupiter", "Uranus", "Neptune"], "answer": "Jupiter"}, {"q": "Saturn is famous for:", "choices": ["Volcanoes", "Rings", "Oceans", "Life"], "answer": "Rings"}, {"q": "Uranus spins:", "choices": ["Normally", "On its side", "Backward only", "Not at all"], "answer": "On its side"}, {"q": "Farthest planet:", "choices": ["Saturn", "Uranus", "Neptune", "Jupiter"], "answer": "Neptune"}, {"q": "Outer planets are:", "choices": ["Rocky", "Gas giants", "Dwarf planets", "Comets"], "answer": "Gas giants"}, {"q": "Neptune looks blue because of:", "choices": ["Water", "Methane gas", "Ice", "Oxygen"], "answer": "Methane gas"}, {"q": "Jupiter has:", "choices": ["Rings only", "Many moons", "No moons", "Oceans"], "answer": "Many moons"}, {"q": "Saturn's rings are made of:", "choices": ["Fire", "Ice and rock", "Water", "Sand"], "answer": "Ice and rock"}, {"q": "Uranus is:", "choices": ["7th planet", "6th planet", "5th planet", "8th planet"], "answer": "7th planet"}, {"q": "Neptune is:", "choices": ["8th planet", "7th planet", "6th planet", "5th planet"], "answer": "8th planet"}, {"q": "Jupiter rotates:", "choices": ["Slowly", "Quickly", "Once yearly", "Never"], "answer": "Quickly"}, {"q": "Gas giants do not have:", "choices": ["Atmospheres", "Solid surfaces like Earth", "Moons", "Gravity"], "answer": "Solid surfaces like Earth"}, {"q": "Comets orbit:", "choices": ["Earth", "Sun", "Moon", "Mars"], "answer": "Sun"}, {"q": "Comets develop tails:", "choices": ["Near the Sun", "Near Earth", "Near Moon", "Near Mars"], "answer": "Near the Sun"}, {"q": "Asteroids are chunks of:", "choices": ["Water", "Rock", "Gas", "Ice cream"], "answer": "Rock"}, {"q": "Asteroids are mostly found:", "choices": ["Earth and Mars", "Mars and Jupiter", "Jupiter and Saturn", "Uranus and Neptune"], "answer": "Mars and Jupiter"}, {"q": "Neptune has:", "choices": ["No moons", "Many moons", "One moon", "Two moons"], "answer": "Many moons"}, {"q": "Jupiter is mostly:", "choices": ["Gas", "Rock", "Ice", "Metal"], "answer": "Gas"}, {"q": "Saturn is mostly:", "choices": ["Gas", "Water", "Rock", "Sand"], "answer": "Gas"}, {"q": "Uranus is:", "choices": ["Blue-green", "Red", "Yellow", "Orange"], "answer": "Blue-green"}, {"q": "Neptune is known for:", "choices": ["Strong winds", "Volcanoes", "Forests", "Rivers"], "answer": "Strong winds"}, {"q": "Jupiter is:", "choices": ["Smallest planet", "Largest planet", "Hottest planet", "Closest planet"], "answer": "Largest planet"}, {"q": "Saturn is:", "choices": ["Second largest planet", "Smallest planet", "Closest planet", "Coldest planet"], "answer": "Second largest planet"}, {"q": "Outer planets are farther from:", "choices": ["Moon", "Sun", "Earth", "Mars"], "answer": "Sun"}, {"q": "The atmosphere is:", "choices": ["Air around Earth", "Rocks", "Water", "Animals"], "answer": "Air around Earth"}, {"q": "Factories can pollute:", "choices": ["Atmosphere", "Moon", "Sun", "Space"], "answer": "Atmosphere"}, {"q": "Geosphere includes:", "choices": ["Rocks and soil", "Water", "Air", "Animals"], "answer": "Rocks and soil"}, {"q": "Building cities changes the:", "choices": ["Geosphere", "Sun", "Moon", "Stars"], "answer": "Geosphere"}, {"q": "Hydrosphere includes:", "choices": ["Water", "Air", "Rocks", "Space"], "answer": "Water"}, {"q": "Dams affect:", "choices": ["Hydrosphere", "Moon", "Sun", "Atmosphere only"], "answer": "Hydrosphere"}, {"q": "Biosphere includes:", "choices": ["Living things", "Rocks", "Water", "Air"], "answer": "Living things"}, {"q": "Cutting trees affects:", "choices": ["Biosphere", "Moon", "Stars", "Planets"], "answer": "Biosphere"}, {"q": "Farming changes:", "choices": ["Biosphere", "Sun", "Moon", "Orbit"], "answer": "Biosphere"}, {"q": "Pollution can harm:", "choices": ["Environment", "Sun", "Space", "Stars"], "answer": "Environment"}, {"q": "Clean air belongs to:", "choices": ["Atmosphere", "Geosphere", "Hydrosphere", "Biosphere"], "answer": "Atmosphere"}, {"q": "Rivers belong to:", "choices": ["Hydrosphere", "Geosphere", "Atmosphere", "Biosphere"], "answer": "Hydrosphere"}, {"q": "Forests belong to:", "choices": ["Biosphere", "Atmosphere", "Hydrosphere", "Moon"], "answer": "Biosphere"}, {"q": "Soil belongs to:", "choices": ["Geosphere", "Atmosphere", "Biosphere", "Hydrosphere"], "answer": "Geosphere"}, {"q": "Human activities can:", "choices": ["Change Earth systems", "Stop Earth", "Move Sun", "Create planets"], "answer": "Change Earth systems"}, {"q": "Factories may create:", "choices": ["Pollution", "Seasons", "Rings", "Moons"], "answer": "Pollution"}, {"q": "Building dams changes:", "choices": ["Water flow", "Gravity", "Orbit", "Seasons"], "answer": "Water flow"}, {"q": "Healthy ecosystems support:", "choices": ["Plants and animals", "Pollution", "Asteroids", "Comets"], "answer": "Plants and animals"}, {"q": "Cutting forests can:", "choices": ["Reduce habitats", "Create moons", "Stop rivers", "Move Earth"], "answer": "Reduce habitats"}, {"q": "Air pollution affects:", "choices": ["Atmosphere", "Geosphere", "Moon", "Mars"], "answer": "Atmosphere"}, {"q": "Building roads changes:", "choices": ["Land", "Sun", "Stars", "Space"], "answer": "Land"}, {"q": "Water pollution affects:", "choices": ["Hydrosphere", "Geosphere", "Atmosphere", "Moon"], "answer": "Hydrosphere"}, {"q": "Protecting nature is:", "choices": ["Positive action", "Pollution", "Waste", "Harm"], "answer": "Positive action"}, {"q": "Planting trees helps:", "choices": ["Environment", "Pollution", "Asteroids", "Comets"], "answer": "Environment"}, {"q": "Earth's systems include:", "choices": ["Atmosphere, Geosphere, Hydrosphere, Biosphere", "Sun and Moon only", "Stars only", "Planets only"], "answer": "Atmosphere, Geosphere, Hydrosphere, Biosphere"}];
+
+let questions = [];
+let current = 0;
+let score = 0;
+let player = "";
+
+function shuffle(array) {
+  let a = [...array];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  player = document.getElementById("nameInput").value.trim() || "Student";
+  questions = shuffle(originalQuestions).map(item => ({
+    ...item,
+    choices: shuffle(item.choices)
+  }));
+  current = 0;
+  score = 0;
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("end").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  document.getElementById("playerName").textContent = "👤 " + player;
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = questions[current];
+  document.getElementById("questionNumber").textContent = `Question ${current + 1} / ${questions.length}`;
+  document.getElementById("scoreBox").textContent = `Score: ${score}`;
+  document.getElementById("questionText").textContent = q.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("nextBtn").classList.add("hidden");
+  document.getElementById("bar").style.width = `${(current / questions.length) * 100}%`;
+
+  const choicesBox = document.getElementById("choicesBox");
+  choicesBox.innerHTML = "";
+  q.choices.forEach(choice => {
+    const btn = document.createElement("button");
+    btn.className = "choice";
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(btn, choice);
+    choicesBox.appendChild(btn);
+  });
+}
+
+function checkAnswer(button, choice) {
+  const q = questions[current];
+  const buttons = document.querySelectorAll(".choice");
+  buttons.forEach(b => b.disabled = true);
+
+  if (choice === q.answer) {
+    score++;
+    button.classList.add("correct");
+    document.getElementById("feedback").textContent = "✅ Correct!";
+    document.getElementById("feedback").style.color = "#16a34a";
+  } else {
+    button.classList.add("wrong");
+    buttons.forEach(b => {
+      if (b.textContent === q.answer) b.classList.add("correct");
+    });
+    document.getElementById("feedback").textContent = "❌ Wrong! Correct answer: " + q.answer;
+    document.getElementById("feedback").style.color = "#dc2626";
+  }
+
+  document.getElementById("scoreBox").textContent = `Score: ${score}`;
+  document.getElementById("nextBtn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    showQuestion();
+  } else {
+    endGame();
+  }
+}
+
+function endGame() {
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("end").classList.remove("hidden");
+  const percent = Math.round((score / questions.length) * 100);
+  document.getElementById("finalResult").textContent = `${player}, your score is ${score} / ${questions.length} (${percent}%)`;
+  let msg = "Great job practicing science!";
+  if (percent >= 90) msg = "Excellent! You are a science star! 🌟";
+  else if (percent >= 70) msg = "Good work! Keep practicing.";
+  else msg = "Keep trying. Review the posters and play again.";
+  document.getElementById("finalMessage").textContent = msg;
+  document.getElementById("bar").style.width = "100%";
+}
+
+function restartGame() {
+  document.getElementById("start").classList.remove("hidden");
+  document.getElementById("end").classList.add("hidden");
+}
+</script>
+</body>
+</html>
